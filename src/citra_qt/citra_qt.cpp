@@ -15,6 +15,7 @@
 #include "mm3d/player_settings_bridge.h"
 #include "citra_qt/configuration/configure_cheats.h"
 #include "citra_qt/configuration/configure_input.h"
+#include <QShortcut>
 #include <QDialogButtonBox>
 #include <QDesktopServices>
 #endif
@@ -673,6 +674,22 @@ GMainWindow::GMainWindow(Core::System& system_)
     game_list->hide();
     game_list_placeholder->hide();
     game_path = MM3D::GameFolder::Rom();
+
+    // Save states: F5 saves to slot 1, F7 loads slot 1.
+    const auto add_state_key = [this](int key, auto handler) {
+        auto* shortcut = new QShortcut(QKeySequence(key), this);
+        shortcut->setContext(Qt::ApplicationShortcut);
+        shortcut->setAutoRepeat(false);
+        connect(shortcut, &QShortcut::activated, this, handler);
+    };
+    add_state_key(Qt::Key_F5, [this] {
+        UpdateSaveStates();
+        actions_save_state[1]->trigger();
+    });
+    add_state_key(Qt::Key_F7, [this] {
+        UpdateSaveStates();
+        actions_load_state[1]->trigger(); // Does nothing if slot 1 is empty
+    });
 #endif
     show();
 
